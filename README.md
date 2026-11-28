@@ -426,10 +426,12 @@ Naast *Defect* en *Taak* bestaat de soort **Gevaarlijke situatie**. Wie die kies
 - Je kunt filteren op de soort, en de Excel-export heeft een kolom "Direct gevaar".
 - De mails gaan naar dezelfde personen als bij een defect of taak (`NOTIFY_EMAILS`). Bij direct gevaar staat "(DIRECT GEVAAR)" mee in het onderwerp, via het invulveld `{Soort}`.
 
+**Er is maar één meldformulier**
+Het enige formulier is het gecombineerde formulier `https://sintmichiel-formulier.vercel.app` (taak, defect, gevaarlijke situatie of EHBO). Wie het oude adres van deze app opent (`https://sintmichiel-meldingen.vercel.app`, via een oude link, bladwijzer, QR-code of app-icoon), wordt **automatisch doorgestuurd** naar het gecombineerde formulier. Met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` staat de juiste keuze er meteen aangeduid. Dat doorsturen werkt zodra `FORMULIER_URL` ingevuld is. Het beheer blijft op `/beheer`.
+
 **Het gecombineerde formulier (sintmichiel-formulier)**
 Dat formulier laat eerst kiezen tussen taak, defect, gevaarlijke situatie en EHBO, en toont daarna het formulier van deze app (of van de EHBO-app) in een kader. De aanvragen komen gewoon hier binnen.
 - Daarvoor moet `FORMULIER_URL` ingevuld zijn (hoofdstuk 3).
-- Het formulier van deze app blijft daarnaast gewoon bruikbaar op zijn eigen adres.
 - Met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` achter het adres is de soort meteen gekozen.
 
 **Een beheerder toevoegen of verwijderen?**
