@@ -1,6 +1,7 @@
 // Ontvangt het openbare meldingsformulier.
 import { NextResponse, after } from "next/server";
 import { checkBotId } from "botid/server";
+import { gebruikerIp, isFormulierApp } from "@/lib/formulierApp";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { CAMPUSSEN, MAX_FOTOS, TOEGELATEN_DOMEIN } from "@/lib/constanten";
@@ -60,17 +61,16 @@ async function verwerk(req: Request) {
     return NextResponse.json({ ok: true, volgnummer: "ontvangen" });
   }
 
-  // 2. Onzichtbare bot-check (Vercel BotID). Werkt enkel op Vercel; lokaal wordt ze overgeslagen.
-  if (process.env.VERCEL) {
+  // 2. Onzichtbare bot-check (Vercel BotID). Komt de aanvraag van de app Formulier, dan deed die
+  //    de bot-check al. Werkt enkel op Vercel; lokaal wordt ze overgeslagen.
+  const vanFormulier = isFormulierApp(req);
+  if (process.env.VERCEL && !vanFormulier) {
     const botCheck = await checkBotId();
     if (botCheck.isBot) return fout("Je aanvraag werd geweigerd door de beveiliging.", 403);
   }
 
   // 3. Rate limiting per IP-adres.
-  const ip =
-    req.headers.get("x-real-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "onbekend";
+  const ip = gebruikerIp(req, vanFormulier);
   if (!(await binnenLimiet(ip))) {
     return fout(
       `Je hebt te veel aanvragen kort na elkaar ingediend. Probeer het binnen ${config.rateLimitMinuten} minuten opnieuw.`,

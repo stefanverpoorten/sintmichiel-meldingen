@@ -133,6 +133,7 @@ Je stelt ze in via Vercel → je project → **Settings → Environment Variable
 | `RATE_LIMIT_WINDOW_MIN` | nee | Die tijdspanne in minuten. Standaard 15. | `15` |
 | `FOTO_OPSLAG` | nee | `database` = foto's altijd in de database bewaren in plaats van in Vercel Blob. Handig als Blob niet werkt. Zonder deze instelling probeert de app eerst Blob en valt ze automatisch terug op de database. | `database` |
 | `FORMULIER_URL` | nee | Het webadres van het gecombineerde formulier (repository `sintmichiel-formulier`). Alleen dat adres mag dit formulier in een kader tonen. Leeg = het formulier kan nergens ingebed worden. | `https://sintmichiel-formulier.vercel.app` |
+| `FORMULIER_SLEUTEL` | ja | Geheime sleutel, **dezelfde** als in `sintmichiel-formulier`. Daarmee stuurt de app Formulier meldingen door en haalt ze de campussen op. Zet op **Sensitive**. | lange willekeurige tekst |
 | `IP_HASH_SALT` | nee | Extra geheim om IP-adressen onleesbaar op te slaan. Standaard wordt `AUTH_SECRET` gebruikt. | |
 | `AUTH_DEV_LOGIN` | nee | `true` = testlogin zonder Microsoft. **Werkt nooit op Vercel**, enkel lokaal. | `true` |
 
@@ -310,7 +311,8 @@ NOTIFY_EMAILS                   geert.demeulemeester@sintmichiel.be,stefan.verpo
 MAIL_FROM                       stefan.verpoorten@sintmichiel.be
 MAIL_MODE                       test
 APP_URL                         https://sintmichiel-meldingen.vercel.app
-FORMULIER_URL                   https://sintmichiel-formulier.vercel.app   (enkel als je het gecombineerde formulier gebruikt)
+FORMULIER_URL                   https://sintmichiel-formulier.vercel.app
+FORMULIER_SLEUTEL               (dezelfde geheime sleutel als in sintmichiel-formulier)
 ```
 
 > Een `AUTH_SECRET` maken zonder programmeerkennis: ga naar <https://generate-secret.vercel.app/32> en kopieer de tekst die je daar krijgt.
@@ -427,7 +429,7 @@ Naast *Defect* en *Taak* bestaat de soort **Gevaarlijke situatie**. Wie die kies
 - De mails gaan naar dezelfde personen als bij een defect of taak (`NOTIFY_EMAILS`). Bij direct gevaar staat "(DIRECT GEVAAR)" mee in het onderwerp, via het invulveld `{Soort}`.
 
 **Er is maar één meldformulier**
-Het enige formulier is het gecombineerde formulier `https://sintmichiel-formulier.vercel.app` (taak, defect, gevaarlijke situatie of EHBO). Wie het oude adres van deze app opent (`https://sintmichiel-meldingen.vercel.app`, via een oude link, bladwijzer, QR-code of app-icoon), wordt **automatisch doorgestuurd** naar het gecombineerde formulier. Met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` staat de juiste keuze er meteen aangeduid. Dat doorsturen werkt zodra `FORMULIER_URL` ingevuld is. Het beheer blijft op `/beheer`.
+Het enige formulier is de app Formulier `https://sintmichiel-formulier.vercel.app` (taak, defect, gevaarlijke situatie of EHBO). Daar zitten alle formulieren; deze app ontvangt de meldingen (beveiligd met `FORMULIER_SLEUTEL`), bewaart ze en beheert ze. Wie het oude adres van deze app opent (`https://sintmichiel-meldingen.vercel.app`, via een oude link, bladwijzer, QR-code of app-icoon), wordt **automatisch doorgestuurd** naar het gecombineerde formulier. Met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` staat de juiste keuze er meteen aangeduid. Dat doorsturen werkt zodra `FORMULIER_URL` ingevuld is. Het beheer blijft op `/beheer`.
 
 **Het gecombineerde formulier (sintmichiel-formulier)**
 Dat formulier laat eerst kiezen tussen taak, defect, gevaarlijke situatie en EHBO, en toont daarna het formulier van deze app (of van de EHBO-app) in een kader. De aanvragen komen gewoon hier binnen.
