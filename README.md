@@ -24,7 +24,7 @@ Met deze webapp melden collega's een **defect** of vragen ze een **taak** aan. D
 
 | Onderdeel | Wat het doet | Waar het draait |
 |---|---|---|
-| De website | Formulier, overzicht, archief | **Vercel** (webhost) |
+| De website | Beheer: overzicht, archief, klusjesmannen, mails. Het formulier zit in de app Formulier (`sintmichiel-formulier`). | **Vercel** (webhost) |
 | De database | Bewaart alle aanvragen, zoals een grote tabel | **Neon Postgres** (via Vercel) |
 | Foto-opslag | Bewaart de foto's, privé | **Vercel Blob** |
 | Microsoft 365 | Inloggen van de beheerders en versturen van alle mails | Jullie eigen Microsoft-omgeving |
@@ -327,19 +327,19 @@ Bij elke deployment gebeurt automatisch het volgende (via het script `vercel-bui
 
 ### 5.7 Testen
 
-1. Open `https://<jouw-project>.vercel.app` op je gsm en dien een testaanvraag in.
+1. Open `https://sintmichiel-formulier.vercel.app` op je gsm en dien een testaanvraag in (taak, defect of gevaarlijke situatie).
 2. Open `/beheer` en meld je aan met Microsoft. Bovenaan staat een gele balk "TESTMODUS".
 3. Ga naar **Mails**. Je ziet dat de mails "gelogd (test)" zijn, maar niet echt verstuurd.
 4. Werkt alles, en is de Entra-instelling van IT klaar? Zet dan `MAIL_MODE` op `live` en klik op **Redeploy**. De gele balk verdwijnt en de mails worden echt verstuurd.
 5. Test opnieuw. Zet bv. je eigen testaanvraag op G en controleer of de mail aankomt.
 
-### 5.8 Beveiliging van het formulier
+### 5.8 Beveiliging van de ontvangst
 
-- **Honeypot**: een onzichtbaar veld waaraan robots zich verraden. Dit werkt automatisch.
+- **Honeypot**: een onzichtbaar veld in het formulier waaraan robots zich verraden. Deze app controleert het.
 - **Rate limiting**: maximaal 5 aanvragen per 15 minuten per IP-adres. Dit is instelbaar via `RATE_LIMIT_MAX` en `RATE_LIMIT_WINDOW_MIN`. IP-adressen worden onleesbaar (gehasht) opgeslagen en na 24 uur gewist.
 - **Bot-check**: Vercel BotID gebeurt in de app Formulier. Deze app aanvaardt meldingen **alleen** van de app Formulier (geheime sleutel `FORMULIER_SLEUTEL`); alle andere verzoeken worden geweigerd.
 - **Foto's**:
-  - Op de gsm worden foto's verkleind, en HEIC wordt omgezet naar JPG.
+  - Op de gsm verkleint de app Formulier de foto's, en zet ze HEIC om naar JPG.
   - De server controleert daarna opnieuw het echte bestandstype, de grootte (max. 10 MB) en het aantal (max. 3).
   - Elke foto wordt opnieuw verkleind en bewaard zonder metadata, dus zonder GPS-locatie.
 

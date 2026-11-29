@@ -3,10 +3,10 @@ import type { MetadataRoute } from "next";
 // Maakt het formulier installeerbaar als "app" op gsm (Zet op beginscherm / App installeren).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Meldingen technische dienst – Sint-Michiel",
-    short_name: "Meldingen",
-    description: "Meld een defect of vraag een taak aan bij de technische dienst.",
-    start_url: "/",
+    name: "Beheer meldingen – Sint-Michiel",
+    short_name: "Beheer meldingen",
+    description: "Beheer van taken, defecten en gevaarlijke situaties.",
+    start_url: "/beheer",
     scope: "/",
     display: "standalone",
     background_color: "#f4f6f7",

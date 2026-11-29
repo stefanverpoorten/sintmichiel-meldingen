@@ -36,8 +36,7 @@ h2 { font-size: 1.25rem; }
 
 /* ---- Formulier (publiek) ---- */
 .publiek { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
-.publiek-kop { display: flex; justify-content: center; padding: 20px 0 8px; }
-.publiek-kop img { height: 56px; width: auto; }
+
 .kaart { background: var(--wit); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
 .intro { color: var(--grijs); margin-top: 0; }
 .veld { margin-bottom: 18px; }
@@ -50,14 +49,13 @@ input[type=text], input[type=email], select, textarea {
 }
 textarea { min-height: 120px; resize: vertical; }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--teal-licht); outline-offset: 1px; border-color: var(--petrol); }
-.keuzes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
 .keuze { position: relative; }
 .keuze input { position: absolute; opacity: 0; inset: 0; }
 .keuze span { display: flex; align-items: center; justify-content: center; height: 100%; text-align: center; padding: 14px 8px; border: 2px solid var(--lijn); border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--wit); }
 .keuze input:checked + span { border-color: var(--petrol); background: #e8f1f2; color: var(--petrol); }
 .keuze input:focus-visible + span { outline: 3px solid var(--teal-licht); }
 fieldset { border: 0; padding: 0; margin: 0; }
-.honing { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
 
 .foto-knop { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border: 2px dashed #b9c5c8; border-radius: 8px; cursor: pointer; color: var(--petrol); font-weight: 600; background: #fafcfc; }
 .foto-lijst { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
@@ -79,8 +77,6 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .melding.ok { background: #e7f5ee; color: var(--succes); border: 1px solid #bfe3cf; }
 .melding.info { background: #fff6e0; color: #7a4f00; border: 1px solid #f3dca2; }
 
-.bevestiging { text-align: center; padding: 32px 20px; }
-.bevestiging .nummer { font-size: 2.2rem; font-weight: 700; color: var(--petrol); letter-spacing: .02em; margin: 8px 0 16px; }
 .vinkje { width: 64px; height: 64px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 36px; display: grid; place-items: center; margin: 0 auto 12px; }
 
 /* ---- Beheer ---- */
@@ -176,9 +172,6 @@ dl.gegevens dd { margin: 0; white-space: pre-wrap; }
   tr { page-break-inside: avoid; }
 }
 
-.knoppen-rij { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.knoppen-rij .knop { min-width: 160px; }
-
 .draait { display: inline-block; animation: draai 0.8s linear infinite; }
 @keyframes draai { to { transform: rotate(360deg); } }
 .bijgewerkt { font-weight: 400; color: var(--grijs); font-size: .78rem; }
@@ -198,7 +191,7 @@ dl.gegevens dd { margin: 0; white-space: pre-wrap; }
 .foto-icoon { font-size: 1.6rem; line-height: 1; }
 
 /* Onzichtbaar maar wel 'aanwezig' (display:none werkt niet in elke Android-browser) */
-.verborgen-invoer { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+
 button.foto-knop { font: inherit; width: 100%; }
 
 /* Mailteksten */

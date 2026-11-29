@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Meldingen technische dienst – Sint-Michiel",
-  description: "Meld een defect of vraag een taak aan bij de technische dienst.",
+  title: "Beheer meldingen – Sint-Michiel",
+  description: "Beheer van taken, defecten en gevaarlijke situaties.",
   robots: { index: false, follow: false },
   applicationName: "Meldingen",
-  appleWebApp: { capable: true, title: "Meldingen", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Beheer meldingen", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
