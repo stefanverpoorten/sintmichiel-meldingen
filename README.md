@@ -2,7 +2,7 @@
 
 Met deze webapp melden collega's een **defect** of vragen ze een **taak** aan. De directeur en de beheerder volgen de aanvragen op, wijzen ze toe en sluiten ze af.
 
-- **Meldingsformulier** (`/`): openbaar. Iedereen met de link kan het gebruiken, zonder in te loggen. Het werkt vlot op een smartphone.
+- **Meldingsformulier**: zit in de app Formulier, <https://sintmichiel-formulier.vercel.app> (repository `sintmichiel-formulier`). Deze app ontvangt de meldingen daarvan (beveiligd met `FORMULIER_SLEUTEL`), bewaart ze en beheert ze. Het adres `/` van deze app stuurt door naar de app Formulier.
 - **Beheer** (`/beheer`): alleen voor de accounts in `ADMIN_EMAILS`, na aanmelden met Microsoft 365.
 
 ---
@@ -132,7 +132,7 @@ Je stelt ze in via Vercel → je project → **Settings → Environment Variable
 | `RATE_LIMIT_MAX` | nee | Maximum aantal aanvragen per IP-adres binnen de tijdspanne. Standaard 5. | `5` |
 | `RATE_LIMIT_WINDOW_MIN` | nee | Die tijdspanne in minuten. Standaard 15. | `15` |
 | `FOTO_OPSLAG` | nee | `database` = foto's altijd in de database bewaren in plaats van in Vercel Blob. Handig als Blob niet werkt. Zonder deze instelling probeert de app eerst Blob en valt ze automatisch terug op de database. | `database` |
-| `FORMULIER_URL` | nee | Het webadres van het gecombineerde formulier (repository `sintmichiel-formulier`). Alleen dat adres mag dit formulier in een kader tonen. Leeg = het formulier kan nergens ingebed worden. | `https://sintmichiel-formulier.vercel.app` |
+| `FORMULIER_URL` | ja | Het webadres van de app Formulier (repository `sintmichiel-formulier`). Het oude adres van deze app stuurt daarheen door. | `https://sintmichiel-formulier.vercel.app` |
 | `FORMULIER_SLEUTEL` | ja | Geheime sleutel, **dezelfde** als in `sintmichiel-formulier`. Daarmee stuurt de app Formulier meldingen door en haalt ze de campussen op. Zet op **Sensitive**. | lange willekeurige tekst |
 | `IP_HASH_SALT` | nee | Extra geheim om IP-adressen onleesbaar op te slaan. Standaard wordt `AUTH_SECRET` gebruikt. | |
 | `AUTH_DEV_LOGIN` | nee | `true` = testlogin zonder Microsoft. **Werkt nooit op Vercel**, enkel lokaal. | `true` |
@@ -337,7 +337,7 @@ Bij elke deployment gebeurt automatisch het volgende (via het script `vercel-bui
 
 - **Honeypot**: een onzichtbaar veld waaraan robots zich verraden. Dit werkt automatisch.
 - **Rate limiting**: maximaal 5 aanvragen per 15 minuten per IP-adres. Dit is instelbaar via `RATE_LIMIT_MAX` en `RATE_LIMIT_WINDOW_MIN`. IP-adressen worden onleesbaar (gehasht) opgeslagen en na 24 uur gewist.
-- **Bot-check**: Vercel BotID werkt automatisch op Vercel, zonder extra account of instelling. Lokaal wordt de check overgeslagen.
+- **Bot-check**: Vercel BotID gebeurt in de app Formulier. Deze app aanvaardt meldingen **alleen** van de app Formulier (geheime sleutel `FORMULIER_SLEUTEL`); alle andere verzoeken worden geweigerd.
 - **Foto's**:
   - Op de gsm worden foto's verkleind, en HEIC wordt omgezet naar JPG.
   - De server controleert daarna opnieuw het echte bestandstype, de grootte (max. 10 MB) en het aantal (max. 3).
@@ -431,10 +431,10 @@ Naast *Defect* en *Taak* bestaat de soort **Gevaarlijke situatie**. Wie die kies
 **Er is maar één meldformulier**
 Het enige formulier is de app Formulier `https://sintmichiel-formulier.vercel.app` (taak, defect, gevaarlijke situatie of EHBO). Daar zitten alle formulieren; deze app ontvangt de meldingen (beveiligd met `FORMULIER_SLEUTEL`), bewaart ze en beheert ze. Wie het oude adres van deze app opent (`https://sintmichiel-meldingen.vercel.app`, via een oude link, bladwijzer, QR-code of app-icoon), wordt **automatisch doorgestuurd** naar het gecombineerde formulier. Met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` staat de juiste keuze er meteen aangeduid. Dat doorsturen werkt zodra `FORMULIER_URL` ingevuld is. Het beheer blijft op `/beheer`.
 
-**Het gecombineerde formulier (sintmichiel-formulier)**
-Dat formulier laat eerst kiezen tussen taak, defect, gevaarlijke situatie en EHBO, en toont daarna het formulier van deze app (of van de EHBO-app) in een kader. De aanvragen komen gewoon hier binnen.
-- Daarvoor moet `FORMULIER_URL` ingevuld zijn (hoofdstuk 3).
-- Met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` achter het adres is de soort meteen gekozen.
+**De app Formulier (sintmichiel-formulier)**
+Die laat eerst kiezen tussen taak, defect, gevaarlijke situatie en EHBO, en toont daarna het formulier. Alle formulieren zitten in die app; de aanvragen komen hier binnen via `/api/aanvragen`, alleen met de juiste `FORMULIER_SLEUTEL`.
+- De campussen van het formulier komen uit `src/lib/constanten.ts` van deze app (de app Formulier haalt ze op via `/api/formulier/config`).
+- Een oude link met `?soort=DEFECT`, `?soort=TAAK` of `?soort=GEVAARLIJK` stuurt door naar de app Formulier met die keuze.
 
 **Een beheerder toevoegen of verwijderen?**
 Pas `ADMIN_EMAILS` aan in Vercel en klik op Redeploy. Gebruik je de instelling uit stap 4.5? Voeg de persoon dan ook toe bij "Users and groups" in Entra.
@@ -472,8 +472,9 @@ In Vercel: open je project en ga naar **Logs**.
 ```
 prisma/schema.prisma        Datamodel (tabellen)
 prisma/seed.ts              Testgegevens
-src/app/page.tsx            Openbaar formulier (+ Meldingsformulier.tsx, fotoVerkleinen.ts)
-src/app/api/aanvragen       Ontvangt het formulier (honeypot, BotID, rate limit, foto-controle)
+src/app/page.tsx            Stuurt door naar de app Formulier (geen formulier meer in deze app)
+src/app/api/aanvragen       Ontvangt meldingen van de app Formulier (sleutel, honeypot, rate limit, foto-controle)
+src/app/api/formulier/config Campussen voor de app Formulier (enkel met sleutel)
 src/app/api/foto/[id]       Toont foto's (enkel na login)
 src/app/api/export          Excel-export
 src/app/beheer/...          Overzicht, archief, niet uitgevoerd, klusjesmannen, mails, detail
@@ -483,4 +484,4 @@ src/lib/mailTeksten.ts      Inhoud van de mails
 src/auth.ts                 Login via Microsoft Entra ID
 ```
 
-Technologie: Next.js 16 (App Router, TypeScript), Prisma 6, Auth.js v5, Vercel Blob, Vercel BotID, ExcelJS en sharp.
+Technologie: Next.js 16 (App Router, TypeScript), Prisma 6, Auth.js v5, Vercel Blob, ExcelJS en sharp.

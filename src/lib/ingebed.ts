@@ -1,7 +1,7 @@
-// Het gecombineerde formulier (sintmichiel-formulier) mag dit formulier tonen in een kader.
-// FORMULIER_URL = het webadres van dat formulier, bv. https://sintmichiel-formulier.vercel.app
+// FORMULIER_URL = het webadres van de app Formulier (sintmichiel-formulier), bv. https://sintmichiel-formulier.vercel.app.
+// Het oude adres van deze app stuurt daarheen door.
 
-/** Het toegelaten adres van het gecombineerde formulier, of null als het niet ingesteld is. */
+/** Het adres van de app Formulier, of null als het niet ingesteld is. */
 export function formulierOrigin(): string | null {
   const url = process.env.FORMULIER_URL?.trim();
   if (!url) return null;

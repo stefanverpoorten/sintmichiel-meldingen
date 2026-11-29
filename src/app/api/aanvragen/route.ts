@@ -1,6 +1,5 @@
 // Ontvangt het openbare meldingsformulier.
 import { NextResponse, after } from "next/server";
-import { checkBotId } from "botid/server";
 import { gebruikerIp, isFormulierApp } from "@/lib/formulierApp";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -61,12 +60,10 @@ async function verwerk(req: Request) {
     return NextResponse.json({ ok: true, volgnummer: "ontvangen" });
   }
 
-  // 2. Onzichtbare bot-check (Vercel BotID). Komt de aanvraag van de app Formulier, dan deed die
-  //    de bot-check al. Werkt enkel op Vercel; lokaal wordt ze overgeslagen.
+  // 2. Enkel aanvragen van de app Formulier (geheime sleutel). Die deed ook al de bot-check (Vercel BotID).
   const vanFormulier = isFormulierApp(req);
-  if (process.env.VERCEL && !vanFormulier) {
-    const botCheck = await checkBotId();
-    if (botCheck.isBot) return fout("Je aanvraag werd geweigerd door de beveiliging.", 403);
+  if (!vanFormulier) {
+    return fout("Meldingen kunnen enkel via het meldformulier ingediend worden: https://sintmichiel-formulier.vercel.app", 403);
   }
 
   // 3. Rate limiting per IP-adres.
